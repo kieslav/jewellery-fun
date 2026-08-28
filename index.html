@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="pl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+    <meta name="theme-color" content="#ffffff" />
+    <title>YES — konfigurator bransoletek 3D</title>
+    <meta
+      name="description"
+      content="Zaprojektuj własną bransoletkę: wybierz sznurek, nawlecz koraliki w 3D i zamów gotowy projekt."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500;600&display=swap"
+    />
+    <script type="module" crossorigin src="./assets/index-DBloFI1R.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-DxxyPIiA.css">
+  </head>
+  <body>
+    <div id="app" data-step="cord">
+      <header id="topbar">
+        <a class="brand" href="./" aria-label="YES — konfigurator bransoletek">
+          <span class="brand-mark" id="brand-mark"></span>
+        </a>
+
+        <nav id="steps" aria-label="Kroki konfiguratora"></nav>
+
+        <div class="topbar-actions">
+          <button id="btn-fullscreen" class="btn btn-icon" type="button" aria-pressed="false"></button>
+          <button id="btn-cart" class="btn btn-ghost btn-sm" type="button">
+            Koszyk <span id="cart-count" class="badge">0</span>
+          </button>
+        </div>
+      </header>
+
+      <main id="stage-wrap">
+        <canvas id="stage" aria-label="Widok 3D bransoletki"></canvas>
+        <div id="stage-overlay"></div>
+        <div id="bead-menu" class="bead-menu" hidden></div>
+        <noscript class="no-webgl">Ta aplikacja wymaga włączonego JavaScriptu.</noscript>
+      </main>
+
+      <aside id="side" aria-label="Panel opcji"></aside>
+      <section id="dock" aria-label="Paleta koralików"></section>
+    </div>
+
+    <div id="modals"></div>
+    <div id="toasts" role="status" aria-live="polite"></div>
+
+  </body>
+</html>
