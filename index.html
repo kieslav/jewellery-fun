@@ -15,11 +15,277 @@
       rel="stylesheet"
       href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500;600&display=swap"
     />
-    <script type="module" crossorigin src="./assets/index-DBloFI1R.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-DxxyPIiA.css">
+    <style>
+      /*
+       * Critical, inline and duplicated on purpose.
+       *
+       * The stylesheet is imported by the module bundle, so anything relying on
+       * it cannot paint until ~700 kB of JavaScript has been fetched and parsed
+       * — which is exactly the window this screen exists to cover. These few
+       * rules ship in the document itself, with literal colours rather than the
+       * design tokens, because those are not loaded yet either.
+       */
+      #loader {
+        position: fixed;
+        inset: 0;
+        z-index: 400;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        /*
+         * Two equal halves. The logo/reel group fills the upper one and settles
+         * at its foot; the caption fills the lower one and centres in it, which
+         * puts it midway between the reel and the byline. The padding keeps the
+         * byline's own strip out of that calculation.
+         */
+        justify-content: flex-start;
+        /* Exactly the byline's strip (16px line + 24px offset), so the halves
+           split at the true midpoint between the reel and the byline. */
+        padding-bottom: 40px;
+        background: #ffffff;
+        font-family: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+        transition: opacity 520ms cubic-bezier(0.22, 0.61, 0.36, 1),
+          transform 620ms cubic-bezier(0.22, 0.61, 0.36, 1);
+      }
+      #loader[data-done='true'] {
+        opacity: 0;
+        /* A breath of scale, so the splash dissolves forward rather than blinking out. */
+        transform: scale(1.015);
+        pointer-events: none;
+      }
+
+      /*
+       * The hand-off. The configurator sits ready but invisible underneath, and
+       * the two cross-fade: the splash dissolves as the interface settles up into
+       * place. Both attributes are set from script, so with JavaScript off the
+       * page is simply itself.
+       *
+       * `data-revealing` exists only for the length of that fade — a lasting
+       * `transition` on every child of #app would outrank the ones presentation
+       * mode relies on.
+       */
+      #app[data-booting] > *,
+      #app[data-revealing] > * {
+        transition: opacity 520ms cubic-bezier(0.22, 0.61, 0.36, 1),
+          transform 560ms cubic-bezier(0.22, 0.61, 0.36, 1);
+      }
+      #app[data-booting] > *:not(#loader) {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      .loader-top {
+        /*
+         * Weighted heavier than the caption's half so the reel sits below centre.
+         * The caption stays exactly midway between the two whatever this weight
+         * is: it centres in the remainder, whose midpoint is the midpoint of the
+         * gap by construction.
+         */
+        flex: 1.4 1 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 18px;
+      }
+      #loader svg {
+        display: block;
+        width: 46px;
+        height: auto;
+        color: #1a1a18;
+      }
+      /*
+       * The bead reel. Three at a time, the middle one full size, sliding left a
+       * slot at a time.
+       *
+       * The thumbnails are real renders, produced by the app's own thumbnailer
+       * and saved to public/loading/ — they sit next to the document rather than
+       * inside it, so the logo and the caption paint without waiting on 24 kB of
+       * base64.
+       */
+      .loader-reel {
+        width: 234px;
+        overflow: hidden;
+        /* Items enter and leave through a soft edge instead of popping. */
+        -webkit-mask-image: linear-gradient(90deg, transparent, #000 22%, #000 78%, transparent);
+        mask-image: linear-gradient(90deg, transparent, #000 22%, #000 78%, transparent);
+      }
+      .loader-track {
+        display: flex;
+        align-items: center;
+        transition: transform 620ms cubic-bezier(0.22, 0.61, 0.36, 1);
+      }
+      .loader-item {
+        flex: 0 0 78px;
+        display: flex;
+        justify-content: center;
+        transform: scale(0.5);
+        opacity: 0.4;
+        transition: transform 620ms cubic-bezier(0.22, 0.61, 0.36, 1), opacity 620ms ease;
+      }
+      .loader-item[data-mid='true'] {
+        transform: scale(1);
+        opacity: 1;
+      }
+      .loader-item img {
+        display: block;
+        width: 64px;
+        height: 64px;
+      }
+      .loader-bead-name {
+        margin: 0;
+        height: 16px;
+        font-size: 13px;
+        letter-spacing: 0.02em;
+        color: #1a1a18;
+        opacity: 0;
+        transition: opacity 300ms ease;
+      }
+      .loader-bead-name[data-show='true'] {
+        opacity: 1;
+      }
+      .loader-text {
+        /*
+         * Owns the lower half of the screen and centres itself in it, which puts
+         * it midway between the reel above and the byline below.
+         */
+        flex: 1 1 0;
+        display: flex;
+        align-items: center;
+        margin: 0;
+        font-size: 12px;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: #8a867f;
+      }
+      .loader-by {
+        position: absolute;
+        bottom: 24px;
+        left: 0;
+        right: 0;
+        margin: 0;
+        text-align: center;
+        font-size: 11px;
+        letter-spacing: 0.1em;
+        color: #b4b0a8;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        #loader,
+        .loader-track,
+        .loader-item,
+        .loader-bead-name {
+          transition-duration: 1ms;
+        }
+      }
+    </style>
+    <script type="module" crossorigin src="./assets/index-DIt2Kyem.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-BJtJRGDj.css">
   </head>
   <body>
     <div id="app" data-step="cord">
+      <div id="loader" role="status" aria-live="polite" aria-label="Wczytywanie konfiguratora">
+        <div class="loader-top">
+          <svg viewBox="0 0 58 51" fill="currentColor" aria-hidden="true" focusable="false">
+            <path d="M47.0401 24.381C48.7608 27.846 53.8489 35.254 53.0869 41.4671C52.0054 50.3805 42.0258 48.3015 42.0258 48.3015V50.3805C42.0258 50.3805 55.2008 52.2683 57.8309 39.2447C59.0353 33.2944 53.4556 24.62 52.1529 22.1586C50.8501 19.6973 46.6714 13.3886 46.7943 9.15887C47.0156 0.388814 55.4466 2.75458 55.4466 2.75458V0.627784C55.4466 0.627784 42.9352 -1.35564 41.8537 10.3059C41.4358 14.4878 45.2704 20.7965 47.0401 24.381Z"/>
+            <path d="M24.5524 23.0189V0.651666H37.1867V2.99354H37.0884L29.4193 2.75457L29.8372 24.4049H35.8348V26.312H29.8372L29.4193 48.2776C29.4193 48.3254 37.7767 48.182 37.7767 48.182V50.4283H24.5279V23.0189H24.5524Z"/>
+            <path d="M18.1403 0.627766L11.0612 33.6768L4.59652 0.675555H0L7.52159 35.4451L7.47243 50.5H12.8555L12.6343 35.4451L20.1313 0.627766H18.1403Z"/>
+          </svg>
+          <div class="loader-reel">
+            <div class="loader-track" id="loader-track"></div>
+          </div>
+          <p class="loader-bead-name" id="loader-bead-name" data-show="false"></p>
+        </div>
+        <p class="loader-text">Preparing magic…</p>
+        <p class="loader-by">demo by Mariusz Kieslich</p>
+      </div>
+
+      <script>
+        /*
+         * Deliberately a classic script, not a module: it has to run during the
+         * wait for the module bundle, which is the whole reason this screen
+         * exists.
+         */
+        (function () {
+          // Script-set, never in the markup: without JavaScript there is no
+          // splash to wait for, so nothing should be hidden.
+          document.getElementById('app').dataset.booting = 'true';
+
+          var BEADS = [
+            ['gem-ametyst-round-8', 'Ametyst'],
+            ['pearl-biala-8', 'Perła'],
+            ['glass-evil-eye-niebieskie', 'Oko proroka'],
+            ['metal-zloto-ball', 'Złoto'],
+            ['glass-murano-szmaragd-10', 'Murano'],
+            ['crystal-bicone-crystal-ab-6', 'Kryształ'],
+            ['nature-lawa-round-8', 'Lawa wulkaniczna'],
+            ['glass-millefiori-bialy', 'Millefiori'],
+          ];
+          var SLOT = 78;
+          var STEP_MS = 850;
+          var SLIDE_MS = 620;
+
+          var track = document.getElementById('loader-track');
+          var name = document.getElementById('loader-bead-name');
+          if (!track || !name) return;
+
+          /*
+           * Three copies of the range are laid out end to end. The reel walks
+           * through the middle copy and is snapped back a copy's width when it
+           * runs out, so it loops without ever rebuilding a node.
+           */
+          var items = [];
+          for (var pass = 0; pass < 3; pass++) {
+            for (var n = 0; n < BEADS.length; n++) {
+              var cell = document.createElement('div');
+              cell.className = 'loader-item';
+              var img = document.createElement('img');
+              img.src = 'loading/' + BEADS[n][0] + '.webp';
+              img.alt = '';
+              img.width = img.height = 64;
+              img.decoding = 'async';
+              cell.appendChild(img);
+              track.appendChild(cell);
+              items.push(cell);
+            }
+          }
+
+          var mid = BEADS.length; // first bead of the middle copy
+          var place = function (animate) {
+            track.style.transition = animate ? '' : 'none';
+            // Puts `mid` in the centre of the three visible slots.
+            track.style.transform = 'translateX(' + -(mid - 1) * SLOT + 'px)';
+            for (var k = 0; k < items.length; k++) {
+              items[k].dataset.mid = k === mid ? 'true' : 'false';
+            }
+            name.textContent = BEADS[mid % BEADS.length][1];
+            name.dataset.show = 'true';
+          };
+          place(false);
+          // Let the no-transition placement commit before animating from it.
+          void track.offsetWidth;
+          track.style.transition = '';
+
+          var timer = setInterval(function () {
+            name.dataset.show = 'false';
+            mid++;
+            place(true);
+            if (mid >= BEADS.length * 2) {
+              // Jump back a whole copy once the slide has finished: the reel is
+              // pixel-identical there, so the seam is invisible.
+              setTimeout(function () {
+                mid -= BEADS.length;
+                place(false);
+                void track.offsetWidth;
+                track.style.transition = '';
+              }, SLIDE_MS + 20);
+            }
+          }, STEP_MS);
+
+          window.__loaderStopBeads = function () {
+            clearInterval(timer);
+          };
+        })();
+      </script>
+
       <header id="topbar">
         <a class="brand" href="./" aria-label="YES — konfigurator bransoletek">
           <span class="brand-mark" id="brand-mark"></span>
@@ -44,10 +310,16 @@
 
       <aside id="side" aria-label="Panel opcji"></aside>
       <section id="dock" aria-label="Paleta koralików"></section>
-    </div>
 
-    <div id="modals"></div>
-    <div id="toasts" role="status" aria-live="polite"></div>
+      <!--
+        Overlays live *inside* #app on purpose: #app is the element that goes
+        fullscreen, and a browser renders only the fullscreen element and its
+        descendants. As siblings, these were invisible in fullscreen — the cart,
+        the gallery and every toast simply did not appear.
+      -->
+      <div id="modals"></div>
+      <div id="toasts" role="status" aria-live="polite"></div>
+    </div>
 
   </body>
 </html>
